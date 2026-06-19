@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parent Pickup Play</title>
+<style>
+  :root{
+    --blue:#1e63d8; --blue-dark:#11399c; --green:#1faa4b; --green-dark:#178a3c;
+    --ink:#0f2a4a; --muted:#5b7088; --line:#e6ebf2; --bg:#f4f6fa;
+    --soft-blue:#eef3ff; --soft-green:#e8f7ec; --amber:#f4a623;
+    --radius:18px; --shadow:0 8px 24px rgba(20,45,90,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#dfe5ee;color:var(--ink);-webkit-font-smoothing:antialiased}
+  .phone{max-width:440px;margin:0 auto;background:var(--bg);min-height:100vh;position:relative;overflow:hidden;box-shadow:0 0 60px rgba(0,0,0,.12)}
+  .scroll{padding-bottom:92px}
+
+  /* ---------- Header ---------- */
+  .hero{position:relative;background:linear-gradient(180deg,#5fb7f3 0%,#88cdf6 55%,#bfe3a8 100%);padding:18px 20px 0;overflow:hidden}
+  .cloud{position:absolute;background:#fff;border-radius:50px;opacity:.85}
+  .c1{width:90px;height:26px;top:60px;right:120px}
+  .c2{width:60px;height:20px;top:30px;right:40px}
+  .hero-top{display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:2}
+  .logo{display:flex;align-items:center;gap:10px}
+  .logo .ball{width:46px;height:46px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:0 4px 10px rgba(0,0,0,.15)}
+  .logo h1{font-size:20px;line-height:.98;font-weight:900;letter-spacing:.3px;color:#0f2a4a;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+  .logo h1 .play{color:var(--green-dark)}
+  .hero-icons{display:flex;gap:10px;align-items:center}
+  .icon-btn{width:42px;height:42px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;position:relative;box-shadow:0 3px 8px rgba(0,0,0,.12);cursor:pointer;border:none}
+  .avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#ffce8a,#f7a85f);display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 3px 8px rgba(0,0,0,.12)}
+  .badge{position:absolute;top:-4px;right:-4px;background:#e5352b;color:#fff;font-size:11px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px;border:2px solid #fff}
+  .tagline{display:inline-block;margin:14px 0 0;background:var(--blue-dark);color:#fff;font-size:11px;font-weight:800;letter-spacing:1px;padding:7px 16px;border-radius:6px 18px 18px 6px;position:relative;z-index:2;text-transform:uppercase}
+  .runners{position:relative;z-index:2;text-align:right;font-size:34px;margin-top:-6px;letter-spacing:6px;line-height:1}
+  .field{height:14px;background:linear-gradient(180deg,#bfe3a8,#a7d589);border-radius:0}
+
+  /* ---------- Welcome ---------- */
+  .welcome{background:#fff;padding:20px;display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
+  .welcome h2{font-size:25px;font-weight:800}
+  .welcome p{color:var(--muted);font-size:14px;margin-top:4px}
+  .btn-create{background:linear-gradient(180deg,#27b955,var(--green));color:#fff;border:none;border-radius:30px;padding:14px 20px;font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px;cursor:pointer;box-shadow:0 6px 16px rgba(31,170,75,.35);white-space:nowrap}
+  .btn-create:active{transform:translateY(1px)}
+  .btn-create .plus{font-size:20px;line-height:1}
+
+  /* ---------- Sections ---------- */
+  .section{padding:20px}
+  .sec-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  .sec-head h3{font-size:20px;font-weight:800}
+  .view-all{color:var(--blue);font-weight:700;font-size:14px;cursor:pointer;background:none;border:none}
+
+  /* ---------- Featured card ---------- */
+  .card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+  .feat-top{display:flex;gap:14px;padding:16px}
+  .feat-img{position:relative;width:150px;min-width:150px;height:170px;border-radius:14px;background:linear-gradient(160deg,#c8895a,#9c6238);display:flex;align-items:flex-end;justify-content:center;font-size:62px;overflow:hidden}
+  .feat-img .grass{position:absolute;top:0;left:0;right:0;height:55%;background:linear-gradient(180deg,#3e7d34,#5a9e44)}
+  .feat-img .emoji{position:relative;z-index:2;margin-bottom:14px}
+  .joined-tag{position:absolute;top:10px;left:10px;z-index:3;background:var(--green);color:#fff;font-size:12px;font-weight:800;padding:7px 10px;border-radius:10px;line-height:1.15;text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.2)}
+  .feat-info{flex:1}
+  .sport-label{color:var(--blue);font-size:12px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;display:flex;align-items:center;gap:6px}
+  .feat-title{font-size:20px;font-weight:800;margin:4px 0 12px;line-height:1.1}
+  .meta{display:flex;align-items:center;gap:8px;font-size:14px;margin:8px 0;color:var(--ink)}
+  .meta .mi{font-size:16px;width:20px;text-align:center}
+  .meta .sub{color:var(--muted)}
+  .age-pill{display:inline-flex;align-items:center;gap:6px;background:var(--soft-blue);color:var(--blue);font-weight:700;font-size:13px;padding:6px 12px;border-radius:20px;margin-top:4px}
+
+  .progress-row{padding:0 16px 16px;display:flex;align-items:center;gap:12px}
+  .progress-row .lbl{font-size:14px;font-weight:700;white-space:nowrap}
+  .progress-row .lbl b{color:var(--green)}
+  .bar{flex:1;height:14px;background:#e7ebf1;border-radius:10px;overflow:hidden}
+  .bar > span{display:block;height:100%;background:linear-gradient(90deg,#27b955,var(--green));border-radius:10px;transition:width .4s ease}
+  .max{font-size:13px;font-weight:800;color:var(--muted);white-space:nowrap}
+
+  .confirm-panel{margin:0 16px 16px;background:var(--soft-green);border:1px solid #cdebd5;border-radius:14px;padding:14px;display:flex;gap:12px;align-items:center}
+  .confirm-panel.pending{background:#fff7e8;border-color:#f6e0b0}
+  .confirm-panel.done{background:#e3f7ea;border-color:#aee4be}
+  .shield{font-size:30px}
+  .confirm-text{flex:1}
+  .confirm-text .ct-title{font-weight:800;color:var(--green-dark);font-size:15px}
+  .confirm-panel.pending .ct-title{color:#b9821b}
+  .confirm-text p{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.35}
+  .confirm-date{text-align:center;font-size:12px;color:var(--muted)}
+  .confirm-date b{display:block;color:var(--green-dark);font-size:14px;margin-top:2px}
+
+  /* ---------- Browse ---------- */
+  .filters{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;-ms-overflow-style:none;scrollbar-width:none}
+  .filters::-webkit-scrollbar{display:none}
+  .chip{border:1.5px solid var(--line);background:#fff;border-radius:24px;padding:10px 16px;font-size:14px;font-weight:700;display:flex;align-items:center;gap:7px;cursor:pointer;white-space:nowrap;color:var(--ink)}
+  .chip.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+  .chip.filter{color:var(--blue);border-color:#cdd8ec}
+
+  .event-row{background:#fff;border-radius:16px;box-shadow:var(--shadow);padding:14px;display:flex;align-items:center;gap:12px;margin-bottom:12px;cursor:pointer}
+  .event-row .ic{width:54px;height:54px;min-width:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px}
+  .ic.baseball{background:#eaf3ff}.ic.soccer{background:#e9f7ec}.ic.basketball{background:#fff0e6}
+  .ic.football{background:#f0ece4}.ic.hockey{background:#eef1f6}.ic.lacrosse{background:#f3eefb}.ic.other{background:#fdf1e3}
+  .er-info{flex:1;min-width:0}
+  .er-sport{font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase}
+  .er-sport.baseball{color:var(--blue)}.er-sport.soccer{color:var(--green-dark)}.er-sport.basketball{color:#d2691e}
+  .er-title{font-size:16px;font-weight:800;margin:2px 0 5px}
+  .er-meta{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:5px;margin:2px 0}
+  .er-age{display:inline-block;background:var(--soft-blue);color:var(--blue);font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:14px;margin-top:5px}
+  .er-right{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+  .joined-mini{background:var(--soft-green);color:var(--green-dark);font-size:12.5px;font-weight:800;padding:7px 11px;border-radius:20px;white-space:nowrap}
+  .joined-mini.full{background:var(--green);color:#fff}
+  .chev{color:#b8c4d6;font-size:20px;font-weight:700}
+
+  /* ---------- Bottom nav ---------- */
+  .nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:10px 6px calc(10px + env(safe-area-inset-bottom));z-index:40}
+  .nav button{background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;color:#9aa7ba;cursor:pointer;position:relative;flex:1}
+  .nav button .ni{font-size:21px}
+  .nav button.active{color:var(--blue)}
+
+  /* ---------- Modal ---------- */
+  .overlay{position:fixed;inset:0;background:rgba(15,30,55,.55);display:none;align-items:flex-end;justify-content:center;z-index:60}
+  .overlay.show{display:flex}
+  .sheet{background:#fff;width:100%;max-width:440px;border-radius:24px 24px 0 0;max-height:92vh;overflow-y:auto;animation:slideUp .28s ease}
+  @keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+  .sheet-head{position:sticky;top:0;background:#fff;padding:18px 20px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;z-index:2}
+  .sheet-head h3{font-size:20px;font-weight:800}
+  .close-x{background:#f0f3f8;border:none;width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer;color:var(--muted)}
+  .form{padding:20px}
+  .field-group{margin-bottom:18px}
+  .field-group label{display:block;font-size:14px;font-weight:700;margin-bottom:8px}
+  .field-group input,.field-group select{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;font-size:15px;font-family:inherit;color:var(--ink);background:#fff;outline:none}
+  .field-group input:focus,.field-group select:focus{border-color:var(--blue)}
+  .sport-picker{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .sport-opt{border:1.5px solid var(--line);border-radius:14px;padding:14px 6px;text-align:center;cursor:pointer;font-weight:700;font-size:13px}
+  .sport-opt .so-emoji{font-size:28px;display:block;margin-bottom:6px}
+  .sport-opt.sel{border-color:var(--blue);background:var(--soft-blue);color:var(--blue)}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .help{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.4}
+  .btn-submit{width:100%;background:linear-gradient(180deg,#27b955,var(--green));color:#fff;border:none;border-radius:30px;padding:16px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 6px 16px rgba(31,170,75,.35);margin-top:4px}
+  /* ---------- Messages screen ---------- */
+  .screen{position:fixed;inset:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;background:var(--bg);z-index:50;display:none;flex-direction:column}
+  .screen.show{display:flex}
+  .screen-head{background:linear-gradient(180deg,#5fb7f3,#88cdf6);padding:18px 18px 16px;display:flex;align-items:center;gap:12px;color:#0f2a4a}
+  .screen-head .back{background:rgba(255,255,255,.85);border:none;width:38px;height:38px;border-radius:50%;font-size:19px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--ink)}
+  .screen-head h3{font-size:20px;font-weight:800;flex:1}
+  .screen-head .sub{font-size:12.5px;color:#1a4a7a;font-weight:600}
+  .screen-body{flex:1;overflow-y:auto;padding:14px 16px 16px}
+  .conv{background:#fff;border-radius:16px;box-shadow:var(--shadow);padding:14px;display:flex;align-items:center;gap:12px;margin-bottom:12px;cursor:pointer}
+  .conv .cv-ic{width:50px;height:50px;min-width:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;background:#eef3ff}
+  .cv-info{flex:1;min-width:0}
+  .cv-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .cv-title{font-size:15.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cv-time{font-size:11.5px;color:var(--muted);white-space:nowrap}
+  .cv-last{font-size:13px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cv-last b{color:var(--ink);font-weight:600}
+  .cv-unread{background:var(--green);color:#fff;font-size:11px;font-weight:800;min-width:20px;height:20px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0 5px;margin-left:4px}
+  /* thread */
+  .thread-body{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+  .bub{max-width:78%;padding:10px 13px;border-radius:16px;font-size:14px;line-height:1.35;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+  .bub .who{font-size:11.5px;font-weight:800;color:var(--blue);margin-bottom:3px}
+  .bub.them{background:#fff;align-self:flex-start;border-bottom-left-radius:5px}
+  .bub.me{background:linear-gradient(180deg,#27b955,var(--green));color:#fff;align-self:flex-end;border-bottom-right-radius:5px}
+  .bub .bt{font-size:10.5px;opacity:.7;margin-top:4px;text-align:right}
+  .compose{display:flex;gap:10px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}
+  .compose input{flex:1;border:1.5px solid var(--line);border-radius:24px;padding:12px 16px;font-size:14px;font-family:inherit;outline:none}
+  .compose input:focus{border-color:var(--blue)}
+  .compose .send{background:linear-gradient(180deg,#27b955,var(--green));color:#fff;border:none;width:46px;height:46px;border-radius:50%;font-size:20px;cursor:pointer;flex-shrink:0}
+
+  .toast{position:fixed;bottom:110px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:13px 20px;border-radius:30px;font-size:14px;font-weight:600;z-index:80;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(-6px)}
+  .empty{text-align:center;color:var(--muted);padding:30px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="scroll">
+    <!-- HERO -->
+    <header class="hero">
+      <div class="cloud c1"></div><div class="cloud c2"></div>
+      <div class="hero-top">
+        <div class="logo">
+          <div class="ball">⚾</div>
+          <h1>PARENT<br>PICKUP<br><span class="play">PLAY</span></h1>
+        </div>
+        <div class="hero-icons">
+          <button class="icon-btn">🔔<span class="badge">3</span></button>
+          <div class="avatar">👨‍👧</div>
+        </div>
+      </div>
+      <span class="tagline">Play Together. Make Memories.</span>
+      <div class="runners">🏃🏃‍♀️🏃🏽</div>
+      <div class="field"></div>
+    </header>
+
+    <!-- WELCOME -->
+    <div class="welcome">
+      <div>
+        <h2>Welcome back, Alex!</h2>
+        <p>Let's get the kids active and have some fun!</p>
+      </div>
+      <button class="btn-create" onclick="openCreate()"><span class="plus">+</span> Create Event</button>
+    </div>
+
+    <!-- UPCOMING -->
+    <section class="section">
+      <div class="sec-head">
+        <h3>Your Upcoming Events</h3>
+        <button class="view-all" onclick="goBrowse()">View All →</button>
+      </div>
+      <div id="featured"></div>
+    </section>
+
+    <!-- BROWSE -->
+    <section class="section" id="browse" style="padding-top:0">
+      <div class="sec-head">
+        <h3>Browse Pickup Games</h3>
+        <button class="view-all" onclick="setFilter('all')">View All →</button>
+      </div>
+      <div class="filters" id="filters">
+        <div class="chip active" data-f="all" onclick="setFilter('all')">All Sports ▾</div>
+        <div class="chip" data-f="Soccer" onclick="setFilter('Soccer')">⚽ Soccer</div>
+        <div class="chip" data-f="Baseball" onclick="setFilter('Baseball')">⚾ Baseball</div>
+        <div class="chip" data-f="Basketball" onclick="setFilter('Basketball')">🏀 Basketball</div>
+        <div class="chip" data-f="Football" onclick="setFilter('Football')">🏈 Football</div>
+        <div class="chip" data-f="Hockey" onclick="setFilter('Hockey')">🏒 Hockey</div>
+        <div class="chip" data-f="Lacrosse" onclick="setFilter('Lacrosse')">🥍 Lacrosse</div>
+        <div class="chip filter">⚙️ Filters</div>
+      </div>
+      <div id="eventList"></div>
+    </section>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="nav">
+    <button class="active"><span class="ni">🏠</span>Home</button>
+    <button onclick="goBrowse()"><span class="ni">🔍</span>Browse</button>
+    <button onclick="openCreate()"><span class="ni">📅</span>My Events</button>
+    <button onclick="openMessages()"><span class="ni">💬</span>Messages<span class="badge" id="navMsgBadge">3</span></button>
+    <button><span class="ni">👤</span>Profile</button>
+  </nav>
+</div>
+
+<!-- CREATE EVENT MODAL -->
+<div class="overlay" id="overlay">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h3>Create Event</h3>
+      <button class="close-x" onclick="closeCreate()">✕</button>
+    </div>
+    <form class="form" id="createForm" onsubmit="return submitEvent(event)">
+      <div class="field-group">
+        <label>Sport</label>
+        <div class="sport-picker" id="sportPicker">
+          <div class="sport-opt" data-sport="Soccer" onclick="pickSport(this)"><span class="so-emoji">⚽</span>Soccer</div>
+          <div class="sport-opt" data-sport="Baseball" onclick="pickSport(this)"><span class="so-emoji">⚾</span>Baseball</div>
+          <div class="sport-opt" data-sport="Basketball" onclick="pickSport(this)"><span class="so-emoji">🏀</span>Basketball</div>
+          <div class="sport-opt" data-sport="Football" onclick="pickSport(this)"><span class="so-emoji">🏈</span>Football</div>
+          <div class="sport-opt" data-sport="Hockey" onclick="pickSport(this)"><span class="so-emoji">🏒</span>Hockey</div>
+          <div class="sport-opt" data-sport="Lacrosse" onclick="pickSport(this)"><span class="so-emoji">🥍</span>Lacrosse</div>
+          <div class="sport-opt" data-sport="Other" onclick="pickSport(this)"><span class="so-emoji">🏅</span>Other</div>
+        </div>
+        <div class="field-group" id="otherWrap" style="display:none;margin:12px 0 0">
+          <input type="text" id="fOther" placeholder="Enter sport (e.g. Volleyball, Cricket)" maxlength="24">
+        </div>
+      </div>
+      <div class="field-group">
+        <label>Event Title</label>
+        <input type="text" id="fTitle" placeholder="e.g. Saturday Morning Baseball" required>
+      </div>
+      <div class="field-group">
+        <label>Location</label>
+        <input type="text" id="fLocation" placeholder="e.g. Riverside Park – Field 2" required>
+      </div>
+      <div class="two-col">
+        <div class="field-group">
+          <label>Date</label>
+          <input type="date" id="fDate" required>
+        </div>
+        <div class="field-group">
+          <label>Time</label>
+          <input type="time" id="fTime" required>
+        </div>
+      </div>
+      <div class="field-group">
+        <label>Players Needed (cap)</label>
+        <input type="number" id="fMax" min="2" max="50" value="20" required>
+        <p class="help">The event confirms automatically once this many players join — as long as the cap is reached at least 3 days before the event date.</p>
+      </div>
+      <div class="field-group">
+        <label>Age Range</label>
+        <div class="two-col">
+          <input type="number" id="fAgeMin" min="3" max="18" placeholder="Min age" value="10" required>
+          <input type="number" id="fAgeMax" min="3" max="18" placeholder="Max age" value="13" required>
+        </div>
+        <p class="help">Keeps kids matched on age and skill level.</p>
+      </div>
+      <button type="submit" class="btn-submit">+ Create Event</button>
+    </form>
+  </div>
+</div>
+
+<!-- MESSAGES: conversation list -->
+<div class="screen" id="msgList">
+  <div class="screen-head">
+    <button class="back" onclick="closeMessages()">✕</button>
+    <div><h3>Messages</h3><div class="sub" id="msgSub"></div></div>
+  </div>
+  <div class="screen-body" id="convList"></div>
+</div>
+
+<!-- MESSAGES: single thread -->
+<div class="screen" id="msgThread">
+  <div class="screen-head">
+    <button class="back" onclick="backToList()">‹</button>
+    <div><h3 id="threadTitle"></h3><div class="sub" id="threadSub"></div></div>
+  </div>
+  <div class="thread-body" id="threadBody"></div>
+  <form class="compose" onsubmit="return sendMsg(event)">
+    <input type="text" id="msgInput" placeholder="Message the group…" autocomplete="off">
+    <button class="send" type="submit">➤</button>
+  </form>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SPORTS = {
+  Soccer:{emoji:'⚽', ic:'soccer'},
+  Baseball:{emoji:'⚾', ic:'baseball'},
+  Basketball:{emoji:'🏀', ic:'basketball'},
+  Football:{emoji:'🏈', ic:'football'},
+  Hockey:{emoji:'🏒', ic:'hockey'},
+  Lacrosse:{emoji:'🥍', ic:'lacrosse'},
+  Other:{emoji:'🏅', ic:'other'}
+};
+// resolve emoji/icon for any event (handles custom "Other" sports)
+function getSport(ev){ return SPORTS[ev.sport] || (ev.emoji ? {emoji:ev.emoji, ic:'other'} : SPORTS.Other); }
+
+// ---- seed data ----
+let events = [
+  {id:1, sport:'Baseball', title:'Saturday Morning Baseball', location:'Riverside Park – Field 2',
+   address:'123 River Rd, Austin, TX 78701', date:'2026-06-27', start:'09:00', end:'11:00',
+   joined:12, max:20, ageMin:10, ageMax:13, mine:true},
+  {id:2, sport:'Baseball', title:'Sunday Afternoon Baseball', location:'Westwood Park – Field 1',
+   date:'2026-06-28', start:'16:00', end:'18:00', joined:8, max:20, ageMin:10, ageMax:13},
+  {id:3, sport:'Soccer', title:'Friday Night Soccer', location:'Central Soccer Complex – Field 3',
+   date:'2026-06-26', start:'19:00', end:'21:00', joined:14, max:20, ageMin:11, ageMax:14},
+  {id:4, sport:'Basketball', title:'Weekend Hoops Jam', location:'Eastside Rec Center – Court 2',
+   date:'2026-07-04', start:'10:00', end:'12:00', joined:6, max:12, ageMin:9, ageMax:12}
+];
+let nextId = 5;
+let activeFilter = 'all';
+let chosenSport = null;
+const TODAY = new Date('2026-06-19T00:00:00'); // app "today"
+
+// ---- helpers ----
+const $ = s => document.querySelector(s);
+function fmtDateShort(d){
+  const dt = new Date(d+'T00:00:00');
+  return dt.toLocaleDateString('en-US',{weekday:'short', month:'short', day:'numeric', year:'numeric'});
+}
+function fmtTime(t){
+  let [h,m]=t.split(':').map(Number);
+  const ap = h>=12?'PM':'AM'; h=h%12||12;
+  return `${h}:${String(m).padStart(2,'0')} ${ap}`;
+}
+function confirmDeadline(d){
+  const dt = new Date(d+'T00:00:00'); dt.setDate(dt.getDate()-3); return dt;
+}
+// status: returns {state, deadline}
+function status(ev){
+  const deadline = confirmDeadline(ev.date);
+  if(ev.joined >= ev.max){
+    if(TODAY <= deadline) return {state:'confirmed', deadline};
+    return {state:'full-late', deadline};
+  }
+  if(TODAY > deadline) return {state:'expired', deadline};
+  return {state:'open', deadline};
+}
+
+// ---- render featured (user's upcoming) ----
+function renderFeatured(){
+  const ev = events.find(e=>e.mine) || events[0];
+  const st = status(ev);
+  const pct = Math.min(100, Math.round(ev.joined/ev.max*100));
+  const dl = st.deadline.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+  let panel;
+  if(st.state==='confirmed'){
+    panel = `<div class="confirm-panel done"><div class="shield">🛡️</div>
+      <div class="confirm-text"><div class="ct-title">Event confirmed! 🎉</div>
+      <p>You hit ${ev.max} players in time. See you on the field!</p></div>
+      <div class="confirm-date">Confirmed<b>${dl}</b></div></div>`;
+  } else if(st.state==='open'){
+    panel = `<div class="confirm-panel"><div class="shield">🛡️</div>
+      <div class="confirm-text"><div class="ct-title">Event will be confirmed!</div>
+      <p>If we reach ${ev.max} players by ${dl} (3 days before the event), the game is confirmed.</p></div>
+      <div class="confirm-date">Confirmation Date<b>${dl}</b></div></div>`;
+  } else {
+    panel = `<div class="confirm-panel pending"><div class="shield">⏳</div>
+      <div class="confirm-text"><div class="ct-title">Not yet confirmed</div>
+      <p>The ${dl} deadline passed without ${ev.max} players. Invite more parents or pick a new date.</p></div></div>`;
+  }
+  $('#featured').innerHTML = `
+    <div class="card">
+      <div class="feat-top">
+        <div class="feat-img"><div class="grass"></div>
+          <div class="joined-tag">👥 ${ev.joined} / ${ev.max}<br>Joined</div>
+          <div class="emoji">${getSport(ev).emoji}</div>
+        </div>
+        <div class="feat-info">
+          <div class="sport-label">${getSport(ev).emoji} Pickup ${ev.sport}</div>
+          <div class="feat-title">${ev.title}</div>
+          <div class="meta"><span class="mi">📍</span><div><div>${ev.location}</div>${ev.address?`<div class="sub" style="font-size:12.5px">${ev.address}</div>`:''}</div></div>
+          <div class="meta"><span class="mi">📅</span>${fmtDateShort(ev.date)}</div>
+          <div class="meta"><span class="mi">🕘</span>${fmtTime(ev.start)} – ${fmtTime(ev.end)}</div>
+          <div class="age-pill">👥 Ages ${ev.ageMin} – ${ev.ageMax}</div>
+        </div>
+      </div>
+      <div class="progress-row">
+        <span class="lbl"><b>${ev.joined} / ${ev.max}</b> Joined</span>
+        <div class="bar"><span style="width:${pct}%"></span></div>
+        <span class="max">${ev.max} Max</span>
+      </div>
+      ${panel}
+    </div>`;
+}
+
+// ---- render browse list ----
+function renderList(){
+  const list = events.filter(e => activeFilter==='all' || e.sport===activeFilter);
+  if(!list.length){ $('#eventList').innerHTML = `<div class="empty">No ${activeFilter} games yet. Tap "Create Event" to start one!</div>`; return; }
+  $('#eventList').innerHTML = list.map(ev=>{
+    const full = ev.joined>=ev.max;
+    const s = getSport(ev);
+    return `<div class="event-row" onclick="joinEvent(${ev.id})">
+      <div class="ic ${s.ic}">${s.emoji}</div>
+      <div class="er-info">
+        <div class="er-sport ${s.ic}">${ev.sport}</div>
+        <div class="er-title">${ev.title}</div>
+        <div class="er-meta">📍 ${ev.location}</div>
+        <div class="er-meta">📅 ${fmtDateShort(ev.date)} • ${fmtTime(ev.start)} – ${fmtTime(ev.end)}</div>
+        <span class="er-age">Ages ${ev.ageMin} – ${ev.ageMax}</span>
+      </div>
+      <div class="er-right">
+        <span class="joined-mini ${full?'full':''}">${full?'✓ Confirmed':ev.joined+' / '+ev.max+' Joined'}</span>
+        <span class="chev">›</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ---- interactions ----
+function joinEvent(id){
+  const ev = events.find(e=>e.id===id);
+  if(ev.joined>=ev.max){ toast('This game is already full & confirmed ✅'); return; }
+  ev.joined++;
+  const st = status(ev);
+  if(ev.joined>=ev.max && st.state==='confirmed'){
+    toast(`🎉 ${ev.title} is confirmed — ${ev.max} players in!`);
+  } else if(ev.joined>=ev.max){
+    toast(`${ev.title} is full, but the 3-day deadline has passed.`);
+  } else {
+    toast(`You're in! ${ev.joined}/${ev.max} joined ${ev.title}`);
+  }
+  renderFeatured(); renderList();
+}
+function setFilter(f){
+  activeFilter = f;
+  document.querySelectorAll('#filters .chip[data-f]').forEach(c=>c.classList.toggle('active', c.dataset.f===f));
+  renderList();
+}
+function goBrowse(){ document.getElementById('browse').scrollIntoView({behavior:'smooth'}); }
+
+// ---- modal ----
+function openCreate(){ $('#overlay').classList.add('show'); document.body.style.overflow='hidden'; }
+function closeCreate(){ $('#overlay').classList.remove('show'); document.body.style.overflow=''; }
+function pickSport(el){
+  document.querySelectorAll('.sport-opt').forEach(o=>o.classList.remove('sel'));
+  el.classList.add('sel'); chosenSport = el.dataset.sport;
+  const isOther = chosenSport==='Other';
+  $('#otherWrap').style.display = isOther ? 'block' : 'none';
+  $('#fOther').required = isOther;
+  if(isOther) $('#fOther').focus();
+}
+function submitEvent(e){
+  e.preventDefault();
+  if(!chosenSport){ toast('Please pick a sport'); return false; }
+  let sportName = chosenSport, emoji = null;
+  if(chosenSport==='Other'){
+    sportName = $('#fOther').value.trim();
+    if(!sportName){ toast('Please name your sport'); $('#fOther').focus(); return false; }
+    emoji = '🏅';
+  }
+  const ageMin=+$('#fAgeMin').value, ageMax=+$('#fAgeMax').value;
+  if(ageMax<ageMin){ toast('Max age must be ≥ min age'); return false; }
+  const ev = {
+    id: nextId++, sport: sportName, emoji: emoji, title: $('#fTitle').value.trim(),
+    location: $('#fLocation').value.trim(), date: $('#fDate').value,
+    start: $('#fTime').value, end: addHours($('#fTime').value,2),
+    joined: 1, max: +$('#fMax').value, ageMin, ageMax, mine:true
+  };
+  events.forEach(x=>x.mine=false); // newest becomes "your upcoming"
+  events.unshift(ev);
+  closeCreate(); $('#createForm').reset();
+  document.querySelectorAll('.sport-opt').forEach(o=>o.classList.remove('sel')); chosenSport=null;
+  $('#otherWrap').style.display='none';
+  renderFeatured(); renderList();
+  window.scrollTo({top:0,behavior:'smooth'});
+  toast('🎉 Event created! Now share it so parents can join.');
+  return false;
+}
+function addHours(t,h){
+  let [hh,mm]=t.split(':').map(Number); hh=(hh+h)%24;
+  return String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
+}
+let toastTimer;
+function toast(msg){
+  const t=$('#toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2600);
+}
+
+// ---- messages ----
+let conversations = [
+  {id:1, sport:'Baseball', title:'Saturday Morning Baseball', unread:2,
+   msgs:[
+     {who:'Maria (Leo\'s mom)', text:'Hi all! So excited for Saturday ⚾', me:false, t:'Wed 4:12 PM'},
+     {who:'Coach Dave', text:'I\'ll bring extra bats and helmets for anyone who needs them.', me:false, t:'Wed 4:30 PM'},
+     {who:'You', text:'Perfect — see everyone at Field 2!', me:true, t:'Wed 5:01 PM'},
+     {who:'Maria (Leo\'s mom)', text:'Should the kids bring their own gloves?', me:false, t:'Thu 8:22 AM'},
+     {who:'Coach Dave', text:'Yes please, gloves + water bottles 💧', me:false, t:'Thu 8:45 AM'}
+   ]},
+  {id:3, sport:'Soccer', title:'Friday Night Soccer', unread:1,
+   msgs:[
+     {who:'Priya (Aanya\'s mom)', text:'We\'re 14 of 20 — invite a couple more families!', me:false, t:'Tue 6:30 PM'},
+     {who:'You', text:'On it, I\'ll share with the soccer group 👍', me:true, t:'Tue 6:48 PM'},
+     {who:'Priya (Aanya\'s mom)', text:'Awesome, thank you!', me:false, t:'Tue 7:02 PM'}
+   ]},
+  {id:2, sport:'Baseball', title:'Sunday Afternoon Baseball', unread:0,
+   msgs:[
+     {who:'Tom (Jake\'s dad)', text:'Anyone carpooling from the north side?', me:false, t:'Mon 12:10 PM'},
+     {who:'You', text:'We can take two kids if needed.', me:true, t:'Mon 1:05 PM'}
+   ]}
+];
+let openConvId = null;
+
+function totalUnread(){ return conversations.reduce((n,c)=>n+c.unread,0); }
+function updateMsgBadge(){
+  const n=totalUnread(), b=$('#navMsgBadge');
+  if(n>0){ b.style.display='flex'; b.textContent=n; } else { b.style.display='none'; }
+}
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function openMessages(){ renderConvList(); $('#msgThread').classList.remove('show'); $('#msgList').classList.add('show'); }
+function closeMessages(){ $('#msgList').classList.remove('show'); $('#msgThread').classList.remove('show'); }
+function renderConvList(){
+  $('#msgSub').textContent = conversations.length + ' event chats';
+  $('#convList').innerHTML = conversations.map(c=>{
+    const s=SPORTS[c.sport]||SPORTS.Other; const last=c.msgs[c.msgs.length-1];
+    const preview = (last.me?'You: ':'')+last.text;
+    return `<div class="conv" onclick="openThread(${c.id})">
+      <div class="cv-ic">${s.emoji}</div>
+      <div class="cv-info">
+        <div class="cv-top"><span class="cv-title">${esc(c.title)}</span><span class="cv-time">${last.t}</span></div>
+        <div class="cv-last"><b>${esc(preview)}</b></div>
+      </div>
+      ${c.unread?`<span class="cv-unread">${c.unread}</span>`:''}
+    </div>`;
+  }).join('');
+}
+function openThread(id){
+  const c = conversations.find(x=>x.id===id); openConvId=id;
+  c.unread=0; updateMsgBadge();
+  $('#threadTitle').textContent = c.title;
+  $('#threadSub').textContent = 'Event group chat';
+  renderThread();
+  $('#msgList').classList.remove('show'); $('#msgThread').classList.add('show');
+  $('#msgInput').value='';
+}
+function renderThread(){
+  const c = conversations.find(x=>x.id===openConvId);
+  const body=$('#threadBody');
+  body.innerHTML = c.msgs.map(m=>`<div class="bub ${m.me?'me':'them'}">
+    ${m.me?'':`<div class="who">${esc(m.who)}</div>`}${esc(m.text)}<div class="bt">${m.t}</div></div>`).join('');
+  body.scrollTop = body.scrollHeight;
+}
+function backToList(){ $('#msgThread').classList.remove('show'); renderConvList(); $('#msgList').classList.add('show'); }
+function sendMsg(e){
+  e.preventDefault();
+  const inp=$('#msgInput'); const txt=inp.value.trim(); if(!txt) return false;
+  const c = conversations.find(x=>x.id===openConvId);
+  const now = new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+  c.msgs.push({who:'You', text:txt, me:true, t:now});
+  inp.value=''; renderThread();
+  return false;
+}
+
+// default min date = today
+$('#fDate').min = '2026-06-19';
+renderFeatured(); renderList(); updateMsgBadge();
+</script>
+</body>
+</html>
